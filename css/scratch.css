@@ -77,7 +77,7 @@ h2 {
   box-shadow: 0 2px 8px rgba(0, 46, 93, 0.12);
 }
 
-/* 7. Two-column layout for the intro (text + picture side by side) */
+/* Intro section with the image next to the text */
 .two-col {
   display: flex;
   gap: 24px;
@@ -116,7 +116,7 @@ ol ul li {
   margin-bottom: 2px;
 }
 
-/* 9. Responsive video and Tableau frames */
+/* Video and Tableau sizing */
 .video-box {
   position: relative;
   padding-bottom: 56.25%;
