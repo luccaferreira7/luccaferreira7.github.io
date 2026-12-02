@@ -1,6 +1,6 @@
 /* scratch.css - my own stylesheet for the from-scratch swimming page */
 
-/* 1. Page background and base font */
+/* Page background and base font */
 body {
   margin: 0;
   background-color: #eaf4fb;
@@ -9,7 +9,7 @@ body {
   line-height: 1.6;
 }
 
-/* 2. Headings */
+/* Headings */
 h1, h2, h3 {
   font-family: "Trebuchet MS", Arial, sans-serif;
   color: #002e5d;
@@ -26,7 +26,7 @@ h2 {
   padding-bottom: 6px;
 }
 
-/* 3. Header block */
+/* Header block */
 #page-header {
   background-color: #002e5d;
   color: #d6e9f8;
@@ -39,7 +39,7 @@ h2 {
   margin: 8px 0 0;
 }
 
-/* 4. Navigation bar */
+/* Navigation bar */
 #top-nav {
   background-color: #0a6fb5;
   text-align: center;
@@ -61,14 +61,14 @@ h2 {
   text-decoration: underline;
 }
 
-/* 5. Main content wrapper: centers the page */
+/* Main content wrapper: centers the page */
 #wrapper {
   max-width: 900px;
   margin: 0 auto;
   padding: 10px 20px 40px;
 }
 
-/* 6. Content cards */
+/* Content cards */
 .card {
   background-color: #ffffff;
   border-radius: 12px;
@@ -103,7 +103,7 @@ h2 {
   text-align: center;
 }
 
-/* 8. Lists */
+/* Lists */
 ol li {
   margin-bottom: 8px;
   font-weight: bold;
@@ -139,13 +139,13 @@ ol ul li {
   border: 0;
 }
 
-/* 10. Links in the page body */
+/* Links in the page body */
 #wrapper a {
   color: #0a6fb5;
   font-weight: bold;
 }
 
-/* 11. Button-style link to the web app */
+/* Button-style link to the web app */
 .app-button {
   display: inline-block;
   background-color: #0a6fb5;
@@ -164,7 +164,7 @@ ol ul li {
   font-size: 0.9em;
 }
 
-/* 12. Footer block */
+/* Footer block */
 #page-footer {
   background-color: #002e5d;
   color: #d6e9f8;
