@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swim Race Simulator | Lucca Ferreira</title>
+<link rel="icon" href="../images/lf-monogram.svg" type="image/svg+xml">
+<style>
+  :root {
+    --navy: #002e5d;
+    --pool: #0a6fb5;
+    --light: #eaf4fb;
+    --gold: #d4a017;
+    --silver: #9aa5b1;
+    --bronze: #b8732e;
+    --ink: #1b2a38;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+    background: var(--light);
+    color: var(--ink);
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 18px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.02em; }
+  header p { margin: 2px 0 0; color: #b9d7f0; font-size: 0.95rem; }
+  header a { color: #fff; font-weight: bold; text-decoration: none; border: 2px solid rgba(255,255,255,.6); padding: 6px 12px; border-radius: 6px; }
+  header a:hover { background: rgba(255,255,255,.12); }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 10px rgba(0, 46, 93, .1);
+  }
+  .panel h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--navy); }
+
+  label { display: block; font-size: .85rem; font-weight: bold; color: #3e4c59; margin: 10px 0 4px; }
+  select, input[type=text] {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 1rem;
+    border: 1px solid #c3d3e2;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hint { font-size: .78rem; color: #616e7c; margin-top: 4px; }
+  .err { color: #b42318; font-size: .82rem; min-height: 1em; margin-top: 4px; }
+
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 14px;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--pool); color: #fff; width: 100%; margin-top: 14px; }
+  .btn-primary:hover { background: var(--navy); }
+  .btn-primary:disabled { background: #9fb3c8; cursor: not-allowed; }
+
+  .stage { display: flex; flex-direction: column; gap: 14px; }
+
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 600px) { .hud { grid-template-columns: repeat(2, 1fr); } }
+  .hud .box {
+    background: #fff;
+    border-radius: 10px;
+    padding: 8px 12px;
+    box-shadow: 0 2px 8px rgba(0, 46, 93, .08);
+  }
+  .hud .k { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: #616e7c; }
+  .hud .v { font-size: 1.4rem; font-weight: bold; color: var(--navy); font-variant-numeric: tabular-nums; }
+
+  .energy { height: 12px; background: #e4e7eb; border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .energy > div { height: 100%; width: 100%; background: #2f9e44; transition: width .1s linear, background .2s; }
+
+  .canvas-wrap { position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 18px rgba(0, 46, 93, .25); }
+  canvas { display: block; width: 100%; height: auto; background: #0a6fb5; }
+  .banner {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .banner span {
+    background: rgba(0, 46, 93, .85);
+    color: #fff;
+    font-size: clamp(1.2rem, 3.5vw, 2.4rem);
+    font-weight: bold;
+    padding: 12px 26px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .banner.hidden { display: none; }
+
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn-action {
+    flex: 1;
+    min-width: 140px;
+    background: var(--navy);
+    color: #fff;
+    padding: 16px;
+    font-size: 1.1rem;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .btn-action:disabled { background: #9fb3c8; cursor: not-allowed; }
+  .btn-action.active { background: #d9480f; }
+  .speed { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+  .speed select { width: auto; }
+
+  .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .lower { grid-template-columns: 1fr; } }
+
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid #e4e7eb; }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: #616e7c; }
+  tr.me td { background: #fff4d6; font-weight: bold; }
+  .medal { display: inline-block; width: 22px; height: 22px; border-radius: 50%; color: #fff; text-align: center; line-height: 22px; font-size: .8rem; font-weight: bold; }
+  .m1 { background: var(--gold); } .m2 { background: var(--silver); } .m3 { background: var(--bronze); }
+  .m0 { background: #cbd2d9; color: #3e4c59; }
+
+  .how { font-size: .88rem; line-height: 1.5; }
+  .how kbd { background: #e4e7eb; border-radius: 4px; padding: 1px 6px; font-family: inherit; font-size: .85em; border: 1px solid #cbd2d9; }
+  .pb { margin-top: 10px; padding: 8px 10px; background: var(--light); border-radius: 8px; font-size: .9rem; }
+  .verdict { font-size: 1.05rem; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Swim Race Simulator</h1>
+    <p>Pick your event, set your seed time, and race seven rivals. Nail the start and spend your energy wisely.</p>
+  </div>
+  <a href="scratch.html">&larr; Back to Swimming at BYU</a>
+</header>
+
+<main>
+  <!-- Setup -->
+  <section class="panel" id="setup">
+    <h2>Race setup</h2>
+
+    <label for="name">Your name</label>
+    <input type="text" id="name" value="Lucca" maxlength="14">
+
+    <div class="row2">
+      <div>
+        <label for="course">Course</label>
+        <select id="course">
+          <option value="SCY">Yards</option>
+          <option value="LCM">Meters</option>
+        </select>
+      </div>
+      <div>
+        <label for="division">Division</label>
+        <select id="division">
+          <option value="M">Men</option>
+          <option value="W">Women</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="event">Event</label>
+    <select id="event"></select>
+
+    <label for="level">Competition level</label>
+    <select id="level">
+      <option value="0">Club meet</option>
+      <option value="1" selected>Conference final</option>
+      <option value="2">NCAA final</option>
+      <option value="3">World-class final</option>
+    </select>
+
+    <label for="seed">Your seed time</label>
+    <input type="text" id="seed" placeholder="e.g. 1:45.20">
+    <div class="hint" id="seedHint"></div>
+    <div class="err" id="seedErr"></div>
+
+    <label for="strategy">Pacing plan</label>
+    <select id="strategy">
+      <option value="even">Even pace</option>
+      <option value="negative">Negative split (finish fast)</option>
+      <option value="fly">Go out fast, hang on</option>
+    </select>
+
+    <button class="btn-primary" id="startBtn">Step up to the blocks</button>
+
+    <div class="pb" id="pbBox"></div>
+  </section>
+
+  <!-- Race -->
+  <section class="stage">
+    <div class="hud">
+      <div class="box"><div class="k">Race clock</div><div class="v" id="clock">0.00</div></div>
+      <div class="box"><div class="k">Your lap</div><div class="v" id="lap">&ndash;</div></div>
+      <div class="box"><div class="k">Your place</div><div class="v" id="place">&ndash;</div></div>
+      <div class="box">
+        <div class="k">Energy</div>
+        <div class="energy"><div id="energyBar"></div></div>
+        <div class="hint" id="energyText" style="margin-top:4px">Fresh</div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="pool" width="1000" height="460"></canvas>
+      <div class="banner" id="banner"><span id="bannerText">Set up your race, then step up to the blocks</span></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-action" id="actionBtn" disabled>DIVE</button>
+      <div class="speed">
+        <label for="timeScale" style="margin:0">Sim speed</label>
+        <select id="timeScale">
+          <option value="1">1&times; (real time)</option>
+          <option value="2">2&times;</option>
+          <option value="4">4&times;</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="lower">
+      <div class="panel">
+        <h2 id="boardTitle">Leaderboard</h2>
+        <table>
+          <thead><tr><th>#</th><th>Lane</th><th>Swimmer</th><th>Time</th><th>Behind</th></tr></thead>
+          <tbody id="board"></tbody>
+        </table>
+        <p class="verdict" id="verdict"></p>
+      </div>
+      <div class="panel">
+        <h2>Your splits</h2>
+        <table>
+          <thead><tr><th>Lap</th><th>Split</th><th>Cumulative</th><th>vs. plan</th></tr></thead>
+          <tbody id="splits"></tbody>
+        </table>
+        <div class="how" style="margin-top:14px">
+          <strong>How to race</strong><br>
+          1. Wait for the beep, then press <kbd>Space</kbd> or tap <b>DIVE</b>. Go early and you're disqualified.<br>
+          2. Hold <kbd>Space</kbd> or hold <b>SPRINT</b> to swim about 5% faster. It drains your energy.<br>
+          3. Run out of energy and you slow down until you recover. Save some for the last lap!
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------------- Data ---------------- */
+
+// Reference times in seconds for men: [club, conference final, NCAA final, world-class]
+const EVENTS = {
+  SCY: [
+    { id: "50free",   name: "50 Freestyle",      dist: 50,  stroke: "free",   t: [22.5, 20.0, 18.9, 17.8] },
+    { id: "100free",  name: "100 Freestyle",     dist: 100, stroke: "free",   t: [49.0, 43.8, 41.5, 39.9] },
+    { id: "200free",  name: "200 Freestyle",     dist: 200, stroke: "free",   t: [107, 95.5, 92.0, 89.5] },
+    { id: "500free",  name: "500 Freestyle",     dist: 500, stroke: "free",   t: [290, 260, 251, 244] },
+    { id: "100back",  name: "100 Backstroke",    dist: 100, stroke: "back",   t: [54.5, 47.0, 44.8, 43.4] },
+    { id: "100breast",name: "100 Breaststroke",  dist: 100, stroke: "breast", t: [60.5, 53.0, 50.8, 49.5] },
+    { id: "100fly",   name: "100 Butterfly",     dist: 100, stroke: "fly",    t: [52.5, 46.5, 44.5, 43.0] },
+    { id: "200im",    name: "200 Individual Medley", dist: 200, stroke: "im", t: [118, 105, 100.5, 97.0] }
+  ],
+  LCM: [
+    { id: "50free",   name: "50 Freestyle",      dist: 50,  stroke: "free",   t: [25.5, 23.0, 22.2, 21.3] },
+    { id: "100free",  name: "100 Freestyle",     dist: 100, stroke: "free",   t: [55.5, 50.0, 48.3, 47.0] },
+    { id: "200free",  name: "200 Freestyle",     dist: 200, stroke: "free",   t: [122, 110, 106.5, 104] },
+    { id: "400free",  name: "400 Freestyle",     dist: 400, stroke: "free",   t: [260, 235, 228, 222] },
+    { id: "100back",  name: "100 Backstroke",    dist: 100, stroke: "back",   t: [62.0, 55.0, 53.5, 52.2] },
+    { id: "100breast",name: "100 Breaststroke",  dist: 100, stroke: "breast", t: [69.0, 61.5, 59.5, 58.2] },
+    { id: "100fly",   name: "100 Butterfly",     dist: 100, stroke: "fly",    t: [59.5, 53.0, 51.5, 50.2] },
+    { id: "200im",    name: "200 Individual Medley", dist: 200, stroke: "im", t: [135, 121, 118, 115] }
+  ]
+};
+const WOMEN_FACTOR = 1.105;
+const POOL_LEN = { SCY: 25, LCM: 50 };
+const UNIT = { SCY: "y", LCM: "m" };
+
+const RIVALS = {
+  M: ["Mateus Silva", "Kai Tanaka", "Liam O'Neill", "Noah Becker", "Tomás Rivera", "Ethan Park",
+      "Hugo Martin", "Ari Cohen", "Jonas Lund", "Diego Ramos", "Oliver Grant", "Luca Romano"],
+  W: ["Ana Souza", "Mei Lin", "Sofia Rossi", "Emma Clarke", "Isla Murphy", "Lea Fischer",
+      "Camila Torres", "Hana Sato", "Nora Berg", "Chloe Dubois", "Maya Patel", "Zoe Walker"]
+};
+const CAP_COLORS = ["#e63946", "#f4a261", "#2a9d8f", "#9b5de5", "#00b4d8", "#ef476f", "#8ac926"];
+const USER_CAP = "#ffd166";
+const LANE_ORDER = [4, 5, 3, 6, 2, 7, 1, 8]; // fastest seed in lane 4 (you), then outward
+
+/* ---------------- Helpers ---------------- */
+
+function fmt(sec) {
+  if (sec == null || !isFinite(sec)) return "–";
+  const neg = sec < 0; sec = Math.abs(sec);
+  const m = Math.floor(sec / 60);
+  const s = sec - m * 60;
+  const str = m > 0 ? m + ":" + s.toFixed(2).padStart(5, "0") : s.toFixed(2);
+  return (neg ? "-" : "") + str;
+}
+function parseTime(str) {
+  str = (str || "").trim();
+  const m = str.match(/^(?:(\d{1,2}):)?(\d{1,2}(?:\.\d{1,2})?)$/);
+  if (!m) return null;
+  const min = m[1] ? parseInt(m[1], 10) : 0;
+  const sec = parseFloat(m[2]);
+  if (m[1] && sec >= 60) return null;
+  return min * 60 + sec;
+}
+function rand(a, b) { return a + Math.random() * (b - a); }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function ordinal(n) { return n + (["th","st","nd","rd"][(n % 100 - 20) % 10] || ["th","st","nd","rd"][n % 100] || "th"); }
+
+function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+function load(key) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+/* Split plan: speed multiplier per lap, scaled so the swum time matches the target */
+function planSplits(swimTime, laps, strategy) {
+  const mult = [];
+  for (let k = 0; k < laps; k++) {
+    const f = laps > 1 ? k / (laps - 1) : 0;
+    let m = 1;
+    if (strategy === "negative") m = 0.975 + 0.05 * f;
+    if (strategy === "fly") m = 1.03 - 0.06 * f;
+    if (k === 0) m *= 1.09; // the dive makes the first lap faster
+    mult.push(m);
+  }
+  const raw = mult.map(m => 1 / m);
+  const sum = raw.reduce((a, b) => a + b, 0);
+  return raw.map(r => r * swimTime / sum);
+}
+
+/* ---------------- Elements ---------------- */
+const $ = id => document.getElementById(id);
+const el = {
+  name: $("name"), course: $("course"), division: $("division"), event: $("event"), level: $("level"),
+  seed: $("seed"), seedHint: $("seedHint"), seedErr: $("seedErr"), strategy: $("strategy"),
+  startBtn: $("startBtn"), pbBox: $("pbBox"), clock: $("clock"), lap: $("lap"), place: $("place"),
+  energyBar: $("energyBar"), energyText: $("energyText"), banner: $("banner"), bannerText: $("bannerText"),
+  actionBtn: $("actionBtn"), timeScale: $("timeScale"), board: $("board"), boardTitle: $("boardTitle"),
+  splits: $("splits"), verdict: $("verdict"), canvas: $("pool")
+};
+const ctx = el.canvas.getContext("2d");
+
+/* ---------------- Setup form ---------------- */
+function currentEvent() {
+  return EVENTS[el.course.value].find(e => e.id === el.event.value) || EVENTS[el.course.value][0];
+}
+function levelTime(ev, lvl) {
+  return ev.t[lvl] * (el.division.value === "W" ? WOMEN_FACTOR : 1);
+}
+function fillEvents() {
+  const prev = el.event.value;
+  el.event.innerHTML = "";
+  EVENTS[el.course.value].forEach(e => {
+    const o = document.createElement("option");
+    o.value = e.id; o.textContent = e.name;
+    el.event.appendChild(o);
+  });
+  if ([...el.event.options].some(o => o.value === prev)) el.event.value = prev;
+  else el.event.value = "100free";
+}
+function suggestSeed() {
+  const ev = currentEvent();
+  const lvl = +el.level.value;
+  const field = levelTime(ev, lvl);
+  el.seed.value = fmt(field * 1.004);
+  el.seedHint.textContent = "Field average at this level: about " + fmt(field) + ". Type your own best time to see how you'd do.";
+  el.seedErr.textContent = "";
+  showPB();
+}
+function pbKey() { return "swimrace-pb-" + el.course.value + "-" + el.division.value + "-" + el.event.value; }
+function showPB() {
+  const pb = load(pbKey());
+  el.pbBox.innerHTML = pb
+    ? "Your best in this simulator: <b>" + fmt(pb.time) + "</b> (" + pb.place + " at " + pb.level + ")"
+    : "No simulator best yet for this event. Race to set one!";
+}
+el.course.addEventListener("change", () => { fillEvents(); suggestSeed(); drawIdle(); });
+el.division.addEventListener("change", suggestSeed);
+el.event.addEventListener("change", () => { suggestSeed(); drawIdle(); });
+el.level.addEventListener("change", suggestSeed);
+
+/* ---------------- Race state ---------------- */
+let race = null;
+let sprinting = false;
+let lastFrame = 0;
+
+function buildRace() {
+  const ev = currentEvent();
+  const lvl = +el.level.value;
+  const course = el.course.value;
+  const L = POOL_LEN[course];
+  const laps = ev.dist / L;
+  const seed = parseTime(el.seed.value);
+  const fieldTime = levelTime(ev, lvl);
+
+  const worldClass = levelTime(ev, 3);
+  const club = levelTime(ev, 0);
+  if (seed == null) { el.seedErr.textContent = "Enter a time like 52.40 or 1:45.20"; return null; }
+  if (seed < worldClass * 0.95) { el.seedErr.textContent = "That's faster than the world record pace. Try a realistic time!"; return null; }
+  if (seed > club * 2.2) { el.seedErr.textContent = "That time is too slow for this simulator. Try something under " + fmt(club * 2.2) + "."; return null; }
+  el.seedErr.textContent = "";
+
+  const names = shuffle(RIVALS[el.division.value]).slice(0, 7);
+  const strategies = ["even", "negative", "fly"];
+  const swimmers = [];
+
+  swimmers.push({
+    name: (el.name.value.trim() || "You").slice(0, 14),
+    isUser: true, seed, color: USER_CAP, strategy: el.strategy.value,
+    plan: planSplits(seed - 0.65, laps, el.strategy.value),
+    reaction: null, dist: 0, finish: null, lapTimes: [], dq: false
+  });
+
+  for (let i = 0; i < 7; i++) {
+    const t = fieldTime * (1 + rand(-0.012, 0.025));
+    const reaction = rand(0.58, 0.76);
+    const strat = strategies[Math.floor(Math.random() * 3)];
+    const plan = planSplits(t - reaction, laps, strat);
+    const cum = [0];
+    plan.forEach(s => cum.push(cum[cum.length - 1] + s));
+    swimmers.push({
+      name: names[i], isUser: false, seed: t, color: CAP_COLORS[i], strategy: strat,
+      plan, cum, reaction, dist: 0, finish: reaction + cum[cum.length - 1], lapTimes: [], dq: false
+    });
+  }
+
+  // Seed lanes: rivals sorted fastest first fill lanes outward from the center
+  const rivals = swimmers.slice(1).sort((a, b) => a.seed - b.seed);
+  swimmers[0].lane = 4;
+  rivals.forEach((s, i) => { s.lane = LANE_ORDER[i + 1]; });
+
+  return {
+    ev, course, L, laps, total: ev.dist, lvl, levelName: el.level.options[el.level.selectedIndex].text,
+    swimmers, user: swimmers[0], state: "marks", t: -rand(1.6, 2.6), // negative = waiting for the beep
+    energy: 100, exhausted: false, results: null, finishedCount: 0
+  };
+}
+
+/* ---------------- Sound ---------------- */
+let audio = null;
+function beep(freq, dur) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.type = "square"; o.frequency.value = freq;
+    g.gain.value = 0.08;
+    o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + dur);
+  } catch (e) {}
+}
+
+/* ---------------- Controls ---------------- */
+function setBanner(text) {
+  if (text) { el.bannerText.textContent = text; el.banner.classList.remove("hidden"); }
+  else el.banner.classList.add("hidden");
+}
+
+function startRace() {
+  const r = buildRace();
+  if (!r) return;
+  race = r;
+  sprinting = false;
+  el.startBtn.disabled = true;
+  el.actionBtn.disabled = false;
+  el.actionBtn.textContent = "DIVE";
+  el.actionBtn.classList.remove("active");
+  el.verdict.textContent = "";
+  el.boardTitle.textContent = "Leaderboard";
+  el.splits.innerHTML = "";
+  setBanner("Take your marks…");
+  if (audio && audio.state === "suspended") audio.resume();
+  beep(440, 0.05); // wakes up audio on the click that started the race
+  lastFrame = performance.now();
+  requestAnimationFrame(loop);
+}
+el.startBtn.addEventListener("click", () => { el.startBtn.blur(); startRace(); });
+el.timeScale.addEventListener("change", () => el.timeScale.blur());
+
+function dive() {
+  if (!race || race.user.reaction != null || race.state === "done") return;
+  if (race.t < 0) {
+    race.user.dq = true;
+    race.user.reaction = 0;
+    race.dqAt = race.t;
+    setBanner("False start! You'll swim it, but you're disqualified.");
+    beep(150, 0.4);
+  } else {
+    race.user.reaction = race.t;
+    setBanner(race.t < 0.7 ? "Great start! Reaction " + race.t.toFixed(2) + "s" : "Reaction " + race.t.toFixed(2) + "s");
+    setTimeout(() => { if (race && race.state === "swim") setBanner(null); }, 1200);
+  }
+  el.actionBtn.textContent = "SPRINT (hold)";
+}
+
+function pressDown() {
+  if (!race || race.state === "done") return;
+  if (race.user.reaction == null) dive();
+  else { sprinting = true; el.actionBtn.classList.add("active"); }
+}
+function pressUp() { sprinting = false; el.actionBtn.classList.remove("active"); }
+
+el.actionBtn.addEventListener("pointerdown", e => { e.preventDefault(); pressDown(); });
+el.actionBtn.addEventListener("pointerup", pressUp);
+el.actionBtn.addEventListener("pointerleave", pressUp);
+el.actionBtn.addEventListener("pointercancel", pressUp);
+
+document.addEventListener("keydown", e => {
+  if (e.code !== "Space") return;
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === "INPUT" || tag === "SELECT") return;
+  e.preventDefault();
+  if (e.repeat) { if (race && race.user.reaction != null) sprinting = true; return; }
+  pressDown();
+});
+document.addEventListener("keyup", e => { if (e.code === "Space") pressUp(); });
+
+/* ---------------- Simulation ---------------- */
+function userLap(r) { return Math.min(Math.floor(r.user.dist / r.L), r.laps - 1); }
+
+function step(r, dt) {
+  const prevT = r.t;
+  r.t += dt;
+
+  if (r.state === "marks" && r.t >= 0) {
+    r.state = "swim";
+    beep(880, 0.35);
+    if (!r.user.dq) setBanner("GO!");
+  }
+  if (r.state === "marks") return;
+
+  // Auto-dive if the user waits too long
+  if (r.user.reaction == null && r.t > 1.2) {
+    r.user.reaction = 1.2;
+    setBanner("Slow start! Wake up!");
+    setTimeout(() => { if (race && race.state === "swim") setBanner(null); }, 1200);
+    el.actionBtn.textContent = "SPRINT (hold)";
+  }
+
+  // Rivals follow their split plans
+  r.swimmers.forEach(s => {
+    if (s.isUser) return;
+    const swum = r.t - s.reaction;
+    if (swum <= 0) { s.dist = 0; return; }
+    let k = 0;
+    while (k < r.laps && s.cum[k + 1] <= swum) k++;
+    if (k >= r.laps) { s.dist = r.total; }
+    else s.dist = k * r.L + r.L * (swum - s.cum[k]) / s.plan[k];
+    // record lap split crossings
+    while (s.lapTimes.length < Math.min(k, r.laps)) s.lapTimes.push(s.reaction + s.cum[s.lapTimes.length + 1]);
+  });
+
+  // User: integrate speed with sprint/energy modifiers
+  const u = r.user;
+  if (u.reaction != null && u.finish == null) {
+    const startT = u.dq ? 0 : u.reaction;
+    const from = Math.max(prevT, startT);
+    const swimDt = r.t - from;
+    if (swimDt > 0) {
+      const k = userLap(r);
+      const baseV = r.L / u.plan[k];
+      let mod = 1;
+      const drain = 100 / (0.28 * u.seed);
+      const regen = 100 / (1.1 * u.seed);
+      if (r.exhausted) {
+        mod = 0.93;
+        r.energy = Math.min(100, r.energy + regen * swimDt);
+        if (r.energy >= 25) r.exhausted = false;
+      } else if (sprinting) {
+        mod = 1.05;
+        r.energy -= drain * swimDt;
+        if (r.energy <= 0) { r.energy = 0; r.exhausted = true; }
+      } else {
+        r.energy = Math.min(100, r.energy + regen * swimDt);
+      }
+      const v = baseV * mod;
+      const before = u.dist;
+      u.dist += v * swimDt;
+      // lap crossings
+      while (u.lapTimes.length < r.laps && u.dist >= (u.lapTimes.length + 1) * r.L) {
+        const mark = (u.lapTimes.length + 1) * r.L;
+        const tCross = from + (mark - before) / v;
+        u.lapTimes.push(tCross);
+        renderSplits(r);
+      }
+      if (u.dist >= r.total) {
+        u.dist = r.total;
+        u.finish = u.lapTimes[r.laps - 1];
+      }
+    }
+  }
+
+  // Finish check
+  if (r.swimmers.every(s => s.finish != null && r.t >= s.finish)) finishRace(r);
+}
+
+function standings(r) {
+  return r.swimmers.slice().sort((a, b) => {
+    const af = a.finish != null && r.t >= a.finish, bf = b.finish != null && r.t >= b.finish;
+    if (af && bf) return a.finish - b.finish;
+    if (af) return -1;
+    if (bf) return 1;
+    return b.dist - a.dist;
+  });
+}
+
+function finishRace(r) {
+  r.state = "done";
+  sprinting = false;
+  el.actionBtn.disabled = true;
+  el.actionBtn.classList.remove("active");
+  el.startBtn.disabled = false;
+  el.startBtn.textContent = "Race again";
+
+  const legal = r.swimmers.filter(s => !s.dq).sort((a, b) => a.finish - b.finish);
+  const dqs = r.swimmers.filter(s => s.dq);
+  r.results = legal.concat(dqs);
+  const u = r.user;
+  const place = u.dq ? null : legal.indexOf(u) + 1;
+
+  el.boardTitle.textContent = "Final results";
+  renderBoard(r, true);
+
+  let msg;
+  if (u.dq) msg = "Disqualified for a false start. Your time would have been " + fmt(u.finish) + ".";
+  else if (place === 1) msg = "You won in " + fmt(u.finish) + "!";
+  else msg = "You finished " + ordinal(place) + " in " + fmt(u.finish) + ", " + (u.finish - legal[0].finish).toFixed(2) + "s behind " + legal[0].name + ".";
+  const diff = u.finish - u.seed;
+  if (!u.dq) msg += " That's " + Math.abs(diff).toFixed(2) + "s " + (diff <= 0 ? "faster" : "slower") + " than your seed time.";
+  el.verdict.textContent = msg;
+  setBanner(u.dq ? "DQ: false start" : (place === 1 ? "WINNER! " + fmt(u.finish) : ordinal(place) + " place: " + fmt(u.finish)));
+
+  if (!u.dq) {
+    const pb = load(pbKey());
+    if (!pb || u.finish < pb.time) {
+      store(pbKey(), { time: u.finish, place: ordinal(place), level: r.levelName });
+      el.verdict.textContent += " New simulator best!";
+    }
+    if (place === 1) confetti();
+  }
+  showPB();
+}
+
+/* ---------------- Rendering: tables ---------------- */
+function renderBoard(r, final) {
+  const list = final ? r.results : standings(r);
+  const leader = list[0];
+  el.board.innerHTML = list.map((s, i) => {
+    const done = s.finish != null && r.t >= s.finish;
+    let time, behind;
+    if (s.dq) { time = "DQ"; behind = ""; }
+    else if (done) { time = fmt(s.finish); behind = i === 0 ? "" : "+" + (s.finish - leader.finish).toFixed(2); }
+    else { time = Math.round(s.dist) + UNIT[r.course]; behind = i === 0 ? "" : "-" + (leader.dist - s.dist).toFixed(1) + UNIT[r.course]; }
+    const pos = s.dq ? "–" : (final && i < 3 ? '<span class="medal m' + (i + 1) + '">' + (i + 1) + "</span>" : '<span class="medal m0">' + (i + 1) + "</span>");
+    return '<tr class="' + (s.isUser ? "me" : "") + '"><td>' + pos + "</td><td>" + s.lane + "</td><td>" + escapeHtml(s.name) + "</td><td>" + time + "</td><td>" + behind + "</td></tr>";
+  }).join("");
+}
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function renderSplits(r) {
+  const u = r.user;
+  const planCum = [];
+  let acc = u.dq ? 0 : 0.65;
+  u.plan.forEach(p => { acc += p; planCum.push(acc); });
+  el.splits.innerHTML = u.lapTimes.map((t, i) => {
+    const split = i === 0 ? t : t - u.lapTimes[i - 1];
+    const d = t - planCum[i];
+    const color = d <= 0 ? "#2f9e44" : "#b42318";
+    return "<tr><td>" + ((i + 1) * r.L) + UNIT[r.course] + "</td><td>" + fmt(split) + "</td><td>" + fmt(t) + '</td><td style="color:' + color + '">' + (d <= 0 ? "" : "+") + d.toFixed(2) + "</td></tr>";
+  }).join("");
+}
+
+function renderHud(r) {
+  el.clock.textContent = r.t < 0 ? "0.00" : fmt(r.t);
+  el.lap.textContent = r.state === "marks" ? "–" : Math.min(userLap(r) + 1, r.laps) + " / " + r.laps;
+  if (r.state !== "marks") {
+    const st = standings(r).filter(s => !s.dq || s.isUser);
+    el.place.textContent = r.user.dq ? "DQ" : ordinal(st.indexOf(r.user) + 1);
+  } else el.place.textContent = "–";
+  const e = Math.max(0, r.energy);
+  el.energyBar.style.width = e + "%";
+  el.energyBar.style.background = r.exhausted ? "#b42318" : e > 50 ? "#2f9e44" : e > 25 ? "#f59f00" : "#d9480f";
+  el.energyText.textContent = r.exhausted ? "Exhausted! Ease off to recover" : sprinting ? "Sprinting" : e > 95 ? "Fresh" : "Cruising";
+}
+
+/* ---------------- Rendering: pool canvas ---------------- */
+const W = el.canvas.width, H = el.canvas.height;
+const DECK = 60, END = 24, TOP = 20;
+const LANE_H = (H - TOP * 2) / 8;
+const POOL_W = W - DECK - END;
+
+function drawPool(r) {
+  // deck
+  ctx.fillStyle = "#d9e2ec"; ctx.fillRect(0, 0, W, H);
+  // water
+  const g = ctx.createLinearGradient(0, TOP, 0, H - TOP);
+  g.addColorStop(0, "#1c8ad6"); g.addColorStop(1, "#0a6fb5");
+  ctx.fillStyle = g; ctx.fillRect(DECK, TOP, POOL_W, H - TOP * 2);
+
+  // floor lines and T marks
+  for (let i = 0; i < 8; i++) {
+    const cy = TOP + LANE_H * i + LANE_H / 2;
+    ctx.fillStyle = "rgba(0, 40, 80, .45)";
+    ctx.fillRect(DECK + 30, cy - 3, POOL_W - 60, 6);
+    ctx.fillRect(DECK + 30, cy - 12, 6, 24);
+    ctx.fillRect(DECK + POOL_W - 36, cy - 12, 6, 24);
+  }
+  // flags line (5 units from each wall)
+  const unitPx = POOL_W / (r ? r.L : 25);
+  [5 * unitPx, POOL_W - 5 * unitPx].forEach(x => {
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(DECK + x, TOP); ctx.lineTo(DECK + x, H - TOP); ctx.stroke();
+    ctx.setLineDash([]);
+  });
+  // lane ropes
+  for (let i = 0; i <= 8; i++) {
+    const y = TOP + LANE_H * i;
+    for (let x = DECK; x < DECK + POOL_W; x += 14) {
+      const nearWall = x < DECK + 5 * unitPx || x > DECK + POOL_W - 5 * unitPx;
+      ctx.fillStyle = (Math.floor((x - DECK) / 14) % 2) ? "#ffffff" : (nearWall ? "#e63946" : "#1f5fa8");
+      ctx.beginPath(); ctx.arc(x + 7, y, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // blocks + lane numbers
+  for (let i = 0; i < 8; i++) {
+    const cy = TOP + LANE_H * i + LANE_H / 2;
+    ctx.fillStyle = "#52606d"; ctx.fillRect(DECK - 26, cy - 14, 24, 28);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 15px Trebuchet MS, Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(String(i + 1), DECK - 14, cy + 1);
+  }
+}
+
+function laneY(lane) { return TOP + LANE_H * (lane - 1) + LANE_H / 2; }
+
+function drawSwimmer(r, s) {
+  const y = laneY(s.lane);
+  const lapPos = s.dist >= r.total ? r.L : s.dist % r.L;
+  const lapIdx = s.dist >= r.total ? r.laps - 1 : Math.floor(s.dist / r.L);
+  const goingRight = lapIdx % 2 === 0;
+  const frac = (s.dist >= r.total ? r.L : lapPos) / r.L;
+  let x = goingRight ? DECK + frac * POOL_W : DECK + (1 - frac) * POOL_W;
+  const onBlock = s.dist === 0 && !(r.state === "swim" && (s.isUser ? s.reaction != null && r.t >= (s.dq ? 0 : s.reaction) : r.t >= s.reaction));
+
+  if (onBlock) {
+    ctx.fillStyle = s.color;
+    ctx.beginPath(); ctx.arc(DECK - 14, y - 2, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#002e5d"; ctx.lineWidth = 2; ctx.stroke();
+  } else {
+    const dir = goingRight ? 1 : -1;
+    const bodyLen = 40;
+    const headX = Math.max(DECK + 10, Math.min(DECK + POOL_W - 10, x));
+    const swimming = !(s.finish != null && r.t >= s.finish);
+    const phase = (r.t * 6 + s.lane) % (Math.PI * 2);
+
+    // wake
+    if (swimming) {
+      ctx.fillStyle = "rgba(255,255,255,.35)";
+      for (let b = 1; b <= 4; b++) {
+        ctx.beginPath(); ctx.arc(headX - dir * (bodyLen + b * 9), y + Math.sin(phase + b) * 4, 4 - b * 0.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // body
+    ctx.fillStyle = "#e3a77b";
+    ctx.beginPath();
+    ctx.ellipse(headX - dir * bodyLen / 2, y, bodyLen / 2, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // arms
+    if (swimming) {
+      ctx.strokeStyle = "#d69467"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      const a1 = Math.sin(phase) * 14, a2 = Math.sin(phase + Math.PI) * 14;
+      ctx.beginPath(); ctx.moveTo(headX - dir * 8, y - 5); ctx.lineTo(headX + dir * (6 + a1), y - 12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(headX - dir * 8, y + 5); ctx.lineTo(headX + dir * (6 + a2), y + 12); ctx.stroke();
+    }
+    // cap
+    ctx.fillStyle = s.color;
+    ctx.beginPath(); ctx.arc(headX, y, 8, 0, Math.PI * 2); ctx.fill();
+    if (s.isUser) { ctx.strokeStyle = "#002e5d"; ctx.lineWidth = 2.5; ctx.stroke(); }
+    x = headX;
+  }
+
+  // name tag
+  ctx.font = (s.isUser ? "bold " : "") + "12px Trebuchet MS, Arial";
+  ctx.textBaseline = "middle";
+  const tag = s.isUser ? s.name + " (you)" : s.name;
+  const tw = ctx.measureText(tag).width + 10;
+  let tx = goingRight ? x - tw - 50 : x + 50;
+  if (onBlock) tx = DECK + 8;
+  tx = Math.max(DECK + 4, Math.min(DECK + POOL_W - tw - 4, tx));
+  ctx.fillStyle = s.isUser ? "rgba(255, 209, 102, .92)" : "rgba(0, 46, 93, .55)";
+  ctx.fillRect(tx, y - LANE_H / 2 + 6, tw, 16);
+  ctx.fillStyle = s.isUser ? "#002e5d" : "#fff";
+  ctx.textAlign = "left";
+  ctx.fillText(tag, tx + 5, y - LANE_H / 2 + 14);
+
+  // finish place
+  if (r.state === "done" || (s.finish != null && r.t >= s.finish)) {
+    const list = r.results || standings(r);
+    const legal = list.filter(q => !q.dq);
+    const p = s.dq ? "DQ" : ordinal(legal.indexOf(s) + 1);
+    const fx = (r.laps % 2 === 1) ? DECK + POOL_W - 60 : DECK + 40;
+    ctx.fillStyle = p === "1st" ? "#d4a017" : p === "2nd" ? "#9aa5b1" : p === "3rd" ? "#b8732e" : "rgba(0,46,93,.8)";
+    ctx.fillRect(fx - 4, y + 5, 52, 18);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 12px Trebuchet MS, Arial"; ctx.textAlign = "center";
+    ctx.fillText(p + " " + (s.dq ? "" : fmt(s.finish)), fx + 22, y + 14);
+  }
+}
+
+function draw(r) {
+  drawPool(r);
+  r.swimmers.forEach(s => drawSwimmer(r, s));
+}
+
+function drawIdle() {
+  const L = POOL_LEN[el.course.value];
+  drawPool({ L });
+}
+
+/* ---------------- Main loop ---------------- */
+function loop(now) {
+  if (!race) return;
+  const scale = +el.timeScale.value;
+  let dt = Math.min(0.05, (now - lastFrame) / 1000) * scale;
+  lastFrame = now;
+  // small sub-steps keep the physics smooth at higher sim speeds
+  const steps = Math.ceil(dt / 0.02);
+  for (let i = 0; i < steps && race.state !== "done"; i++) step(race, dt / steps);
+  draw(race);
+  renderHud(race);
+  if (race.state !== "done") {
+    if (race.state === "swim") renderBoard(race, false);
+    requestAnimationFrame(loop);
+  }
+}
+
+/* ---------------- Confetti ---------------- */
+function confetti() {
+  const pieces = [];
+  for (let i = 0; i < 120; i++) pieces.push({ x: rand(0, W), y: rand(-H, 0), vy: rand(80, 180), vx: rand(-40, 40), c: CAP_COLORS[i % 7], s: rand(4, 8) });
+  const start = performance.now();
+  let last = start;
+  function frame(now) {
+    const dt = (now - last) / 1000; last = now;
+    draw(race);
+    pieces.forEach(p => { p.y += p.vy * dt; p.x += p.vx * dt; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); });
+    if (now - start < 3500) requestAnimationFrame(frame); else draw(race);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- Init ---------------- */
+fillEvents();
+suggestSeed();
+drawIdle();
+</script>
+</body>
+</html>

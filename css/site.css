@@ -1,0 +1,136 @@
+/* Small additions on top of Bootstrap for the professional pages */
+:root {
+  --navy: #002e5d;
+  --pool: #0a6fb5;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1f2933;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.bg-navy {
+  background-color: var(--navy) !important;
+}
+
+.hero {
+  background: linear-gradient(rgba(0, 30, 61, 0.55), rgba(0, 30, 61, 0.75)),
+    url("../images/swim-hero.jpg") center / cover no-repeat;
+  color: #fff;
+  padding: 6rem 0 5rem;
+}
+
+.hero .lead {
+  color: #f0f6ff;
+}
+
+.hero h1,
+.hero .lead {
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.avatar {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  object-fit: cover;
+}
+
+.section-title {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.section-title::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 2px;
+  background: var(--pool);
+}
+
+.text-center .section-title::after {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.card-icon {
+  font-size: 2rem;
+  color: var(--pool);
+}
+
+.social a {
+  color: #fff;
+  font-size: 1.5rem;
+  margin: 0 0.5rem;
+  opacity: 0.85;
+}
+
+.social a:hover {
+  opacity: 1;
+}
+
+/* Résumé page */
+.resume-header {
+  background: var(--navy);
+  color: #fff;
+  padding: 3.5rem 0 3rem;
+}
+
+.resume-header .lead {
+  color: #dbeafe;
+}
+
+.timeline-item {
+  border-left: 3px solid var(--pool);
+  padding-left: 1.25rem;
+  margin-bottom: 1.75rem;
+  position: relative;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 0.35rem;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--pool);
+}
+
+.timeline-item .when {
+  color: #52606d;
+  font-size: 0.9rem;
+}
+
+.skill-badge {
+  background: #e8f1fb;
+  color: var(--navy);
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  display: inline-block;
+  margin: 0 0.4rem 0.5rem 0;
+}
+
+footer a {
+  color: #fff;
+}
+
+@media print {
+  nav, footer, .no-print { display: none !important; }
+  .resume-header { background: none; color: #000; padding: 0; }
+  .resume-header .lead { color: #333; }
+}
