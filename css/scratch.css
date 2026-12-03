@@ -177,7 +177,7 @@ ol ul li {
   color: #ffffff;
 }
 
-/* Stack the two columns on small screens */
+
 @media (max-width: 700px) {
   .two-col {
     flex-direction: column;
